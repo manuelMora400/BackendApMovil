@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -54,7 +55,7 @@ class ProtocoloControllerTest {
 
     private ProtocoloResponseDTO respuesta(Long id, EnumEstado estado) {
         return new ProtocoloResponseDTO(id, LocalDateTime.of(2026, 11, 20, 10, 30), 21.5, 50.0,
-                -33.4489, -70.6693, estado, EnumResultado.APROBADO, 3L, 1L);
+                -33.4489, -70.6693, estado, EnumResultado.APROBADO, 3L, 1L, "Error de datos", null);
     }
 
     @Test
