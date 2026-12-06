@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.PutMapping;
 
+import com.example.ms_protocolo.dto.AnularProtocolosRequestDTO;
 import com.example.ms_protocolo.dto.CambiarEstadoRequestDTO;
 import com.example.ms_protocolo.dto.ProtocoloRequestDTO;
 import com.example.ms_protocolo.dto.ProtocoloResponseDTO;
@@ -20,7 +21,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import lombok.RequiredArgsConstructor;
 import jakarta.validation.Valid;
 
-@RestController 
+@RestController
 @RequestMapping("/api/protocolos")
 @RequiredArgsConstructor
 public class ProtocoloController {
@@ -72,5 +73,13 @@ public class ProtocoloController {
         return protocoloService.cambiarEstado(id, request.getEstadoProtocolo())
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
+    }
+
+    @PutMapping("/{id}/anular")
+    public ResponseEntity<ProtocoloResponseDTO> anular(
+            @PathVariable Long id,
+            @Valid @RequestBody AnularProtocolosRequestDTO request) {
+        return ResponseEntity.ok(
+                protocoloService.anularProtocolo(id, request.getMotivoAnulacion(), request.getIdUsuario()));
     }
 }

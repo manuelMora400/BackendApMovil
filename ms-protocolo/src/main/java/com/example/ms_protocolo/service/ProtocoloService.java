@@ -6,7 +6,9 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.example.ms_protocolo.client.InstrumentoClient;
 import com.example.ms_protocolo.dto.ProtocoloRequestDTO;
@@ -21,9 +23,9 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
-@Slf4j 
-@Service 
-@RequiredArgsConstructor 
+@Slf4j
+@Service
+@RequiredArgsConstructor
 public class ProtocoloService {
 
     private final ProtocoloRepository protocoloRepository;
@@ -36,7 +38,8 @@ public class ProtocoloService {
         if (dto.getIdInstrumento() != null) {
             VigenciaResponse vigencia = instrumentoClient.consultarVigencia(dto.getIdInstrumento());
             if (vigencia == null || !vigencia.isVigente()) {
-                throw new RuntimeException("El instrumento tiene la calibracion vencida, no se puede registrar el protocolo");
+                throw new RuntimeException(
+                        "El instrumento tiene la calibracion vencida, no se puede registrar el protocolo");
             }
         }
 
@@ -125,6 +128,36 @@ public class ProtocoloService {
         });
     }
 
+    @Transactional
+    public ProtocoloResponseDTO anularProtocolo(Long id, String motivo, Long idUsuario) {
+        log.info("Anulando protocolo {} por usuario {}", id, idUsuario);
+
+        Protocolo protocolo = protocoloRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Protocolo no encontrado"));
+
+        if (motivo == null || motivo.isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "El motivo de anulacion es obligatorio");
+        }
+
+        if (protocolo.getEstadoProtocolo() == EnumEstado.FORMALIZADO) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT, "Un protocolo formalizado no se puede anular");
+        }
+
+        if (protocolo.getEstadoProtocolo() == EnumEstado.ANULADO) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT, "El protocolo ya esta anulado");
+        }
+
+        protocolo.setEstadoProtocolo(EnumEstado.ANULADO);
+        protocolo.setMotivoAnulado(motivo.trim());
+        protocolo.setFechaAnulacion(LocalDateTime.now());
+        protocolo.setAnuladoPor(idUsuario);
+
+        return mapearAResponse(protocoloRepository.save(protocolo));
+    }
 
     private ProtocoloResponseDTO mapearAResponse(Protocolo protocolo) {
         return new ProtocoloResponseDTO(
@@ -137,7 +170,8 @@ public class ProtocoloService {
                 protocolo.getEstadoProtocolo(),
                 protocolo.getResultadoPrueba(),
                 protocolo.getIdTecnico(),
-                protocolo.getIdInstrumento()
-        );
+                protocolo.getIdInstrumento(),
+                protocolo.getMotivoAnulado(),
+                protocolo.getFechaAnulacion());
     }
 }

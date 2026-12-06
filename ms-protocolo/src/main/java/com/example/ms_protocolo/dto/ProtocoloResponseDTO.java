@@ -45,4 +45,8 @@ public class ProtocoloResponseDTO {
 
     @Schema(description = "Id del instrumento usado", example = "1")
     private Long idInstrumento;
+
+    @Schema(description = "El motivo de porque se anulo un protocolo", example = "Faltan datos")
+    private String motivoAnulacion;
+    private LocalDateTime fechaAnulacion;
 }

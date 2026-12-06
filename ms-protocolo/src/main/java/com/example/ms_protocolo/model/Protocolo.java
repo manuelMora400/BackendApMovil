@@ -53,4 +53,13 @@ public class Protocolo {
 
     @Column(name = "id_instrumento")
     private Long idInstrumento;
+
+    @Column(nullable = true)
+    private String motivoAnulado;
+
+    @Column(nullable = true)
+    private LocalDateTime fechaAnulacion;
+
+    @Column(nullable = true)
+    private Long anuladoPor;
 }
