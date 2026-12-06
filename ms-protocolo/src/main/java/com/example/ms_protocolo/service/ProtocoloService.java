@@ -8,7 +8,9 @@ import java.util.stream.Collectors;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import com.example.ms_protocolo.client.InstrumentoClient;
 import com.example.ms_protocolo.dto.ProtocoloRequestDTO;
@@ -30,6 +32,7 @@ public class ProtocoloService {
 
     private final ProtocoloRepository protocoloRepository;
     private final InstrumentoClient instrumentoClient;
+    private final AlmacenamientoService almacenamientoService;
 
     @Transactional
     public ProtocoloResponseDTO guardar(ProtocoloRequestDTO dto) {
@@ -159,19 +162,53 @@ public class ProtocoloService {
         return mapearAResponse(protocoloRepository.save(protocolo));
     }
 
+    @Transactional
+    public ProtocoloResponseDTO subirFoto(Long id, MultipartFile archivo) {
+        Protocolo protocolo = protocoloRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Protocolo no encontrado"));
+
+       String anterior = protocolo.getFotoUrl();
+        protocolo.setFotoUrl(almacenamientoService.guardar(archivo));
+        Protocolo guardado = protocoloRepository.save(protocolo);
+
+        almacenamientoService.eliminar(anterior);
+        return mapearAResponse(guardado);
+    }
+
+    public byte[] obtenerFoto(Long id) {
+        Protocolo protocolo = protocoloRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Protocolo no encontrado"));
+        if (protocolo.getFotoUrl() == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "El protocolo no tiene foto");
+        }
+        return almacenamientoService.leer(protocolo.getFotoUrl());
+    }
+
+    private String urlFoto(Protocolo protocolo) {
+        if (protocolo.getFotoUrl() == null) {
+            return null;
+        }
+        return ServletUriComponentsBuilder.fromCurrentContextPath()
+                .path("/api/protocolos/" + protocolo.getIdProtocolo() + "/foto")
+                .queryParam("v", protocolo.getFotoUrl())
+                .toUriString();
+    }
+
     private ProtocoloResponseDTO mapearAResponse(Protocolo protocolo) {
-        return new ProtocoloResponseDTO(
-                protocolo.getIdProtocolo(),
-                protocolo.getFechaPrueba(),
-                protocolo.getTemperatura(),
-                protocolo.getHumedad(),
-                protocolo.getLatitud(),
-                protocolo.getLongitud(),
-                protocolo.getEstadoProtocolo(),
-                protocolo.getResultadoPrueba(),
-                protocolo.getIdTecnico(),
-                protocolo.getIdInstrumento(),
-                protocolo.getMotivoAnulado(),
-                protocolo.getFechaAnulacion());
+       return new ProtocoloResponseDTO(
+        protocolo.getIdProtocolo(),
+        protocolo.getFechaPrueba(),
+        protocolo.getTemperatura(),
+        protocolo.getHumedad(),
+        protocolo.getLatitud(),
+        protocolo.getLongitud(),
+        protocolo.getEstadoProtocolo(),
+        protocolo.getResultadoPrueba(),
+        protocolo.getIdTecnico(),
+        protocolo.getIdInstrumento(),
+        protocolo.getMotivoAnulado(),
+        protocolo.getFechaAnulacion(),
+        urlFoto(protocolo)
+);
     }
 }
