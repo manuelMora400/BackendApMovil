@@ -10,9 +10,9 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-@Data 
-@AllArgsConstructor 
-@NoArgsConstructor 
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
 @Schema(description = "Modelo de respuesta con la informacion de un protocolo")
 public class ProtocoloResponseDTO {
 
@@ -45,4 +45,11 @@ public class ProtocoloResponseDTO {
 
     @Schema(description = "Id del instrumento usado", example = "1")
     private Long idInstrumento;
+
+    @Schema(description = "El motivo de porque se anulo un protocolo", example = "Faltan datos")
+    private String motivoAnulacion;
+    private LocalDateTime fechaAnulacion;
+
+    @Schema(description = "URL de la foto de evidencia del protocolo")
+    private String fotoUrl;
 }

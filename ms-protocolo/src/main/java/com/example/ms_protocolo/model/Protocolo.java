@@ -15,12 +15,12 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Data
-@AllArgsConstructor 
-@NoArgsConstructor 
+@AllArgsConstructor
+@NoArgsConstructor
 @Entity
 @Table(name = "protocolo")
 public class Protocolo {
-    
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long idProtocolo;
@@ -40,11 +40,11 @@ public class Protocolo {
     @Column(name = "longitud")
     private Double longitud;
 
-    @Enumerated (EnumType.STRING)
+    @Enumerated(EnumType.STRING)
     @Column(name = "estado_protocolo", columnDefinition = "varchar(20)")
     private EnumEstado estadoProtocolo;
 
-    @Enumerated (EnumType.STRING)
+    @Enumerated(EnumType.STRING)
     @Column(name = "resultado_prueba", columnDefinition = "varchar(20)")
     private EnumResultado resultadoPrueba;
 
@@ -53,4 +53,15 @@ public class Protocolo {
 
     @Column(name = "id_instrumento")
     private Long idInstrumento;
+
+    @Column(nullable = true)
+    private String motivoAnulado;
+
+    @Column(nullable = true)
+    private LocalDateTime fechaAnulacion;
+
+    @Column(nullable = true)
+    private Long anuladoPor;
+
+    private String fotoUrl;
 }
