@@ -55,7 +55,7 @@ class ProtocoloControllerTest {
 
     private ProtocoloResponseDTO respuesta(Long id, EnumEstado estado) {
         return new ProtocoloResponseDTO(id, LocalDateTime.of(2026, 11, 20, 10, 30), 21.5, 50.0,
-                -33.4489, -70.6693, estado, EnumResultado.APROBADO, 3L, 1L, "Error de datos", null);
+                -33.4489, -70.6693, estado, EnumResultado.APROBADO, 3L, 1L, "Error de datos", null, null);
     }
 
     @Test
