@@ -22,12 +22,12 @@ public class AlmacenamientoService {
         try {
             Files.createDirectories(this.carpeta);
         } catch (IOException ex) {
-            throw new IllegalStateException("No se pudo crear la carpeta de las fotos");
+            throw new IllegalStateException("No se pudo crear la carpeta de las fotos: " + this.carpeta);
         }
     }
 
     public String guardar(MultipartFile archivo) {
-        if (archivo.isEmpty()) {
+        if (archivo == null || archivo.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No se recibio ninguna imagen");
         }
         if (!"image/jpeg".equals(archivo.getContentType())) {
@@ -44,7 +44,7 @@ public class AlmacenamientoService {
 
     public byte[] leer(String nombre) {
         try {
-            return Files.readAllBytes(carpeta.resolve(nombre));
+            return Files.readAllBytes(resolver(nombre));
         } catch (IOException e) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "La imagen no existe en el servidor");
         }
@@ -55,8 +55,16 @@ public class AlmacenamientoService {
             return;
         }
         try {
-            Files.deleteIfExists(carpeta.resolve(nombre));
-        } catch (IOException ignorada) {
+            Files.deleteIfExists(resolver(nombre));
+        } catch (IOException | ResponseStatusException ignorada) {
         }
+    }
+
+    private Path resolver(String nombre) {
+        Path archivo = carpeta.resolve(nombre).normalize();
+        if (!archivo.startsWith(carpeta)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "La imagen no existe en el servidor");
+        }
+        return archivo;
     }
 }

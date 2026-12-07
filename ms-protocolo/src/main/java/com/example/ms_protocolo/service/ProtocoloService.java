@@ -167,9 +167,17 @@ public class ProtocoloService {
         Protocolo protocolo = protocoloRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Protocolo no encontrado"));
 
-       String anterior = protocolo.getFotoUrl();
-        protocolo.setFotoUrl(almacenamientoService.guardar(archivo));
-        Protocolo guardado = protocoloRepository.save(protocolo);
+        String anterior = protocolo.getFotoUrl();
+        String nueva = almacenamientoService.guardar(archivo);
+        protocolo.setFotoUrl(nueva);
+
+        Protocolo guardado;
+        try {
+            guardado = protocoloRepository.save(protocolo);
+        } catch (RuntimeException e) {
+            almacenamientoService.eliminar(nueva);
+            throw e;
+        }
 
         almacenamientoService.eliminar(anterior);
         return mapearAResponse(guardado);
@@ -179,7 +187,7 @@ public class ProtocoloService {
         Protocolo protocolo = protocoloRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Protocolo no encontrado"));
         if (protocolo.getFotoUrl() == null) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "El protocolo no tiene foto");
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "La foto del protocolo no existe");
         }
         return almacenamientoService.leer(protocolo.getFotoUrl());
     }
@@ -195,20 +203,19 @@ public class ProtocoloService {
     }
 
     private ProtocoloResponseDTO mapearAResponse(Protocolo protocolo) {
-       return new ProtocoloResponseDTO(
-        protocolo.getIdProtocolo(),
-        protocolo.getFechaPrueba(),
-        protocolo.getTemperatura(),
-        protocolo.getHumedad(),
-        protocolo.getLatitud(),
-        protocolo.getLongitud(),
-        protocolo.getEstadoProtocolo(),
-        protocolo.getResultadoPrueba(),
-        protocolo.getIdTecnico(),
-        protocolo.getIdInstrumento(),
-        protocolo.getMotivoAnulado(),
-        protocolo.getFechaAnulacion(),
-        urlFoto(protocolo)
-);
+        return new ProtocoloResponseDTO(
+                protocolo.getIdProtocolo(),
+                protocolo.getFechaPrueba(),
+                protocolo.getTemperatura(),
+                protocolo.getHumedad(),
+                protocolo.getLatitud(),
+                protocolo.getLongitud(),
+                protocolo.getEstadoProtocolo(),
+                protocolo.getResultadoPrueba(),
+                protocolo.getIdTecnico(),
+                protocolo.getIdInstrumento(),
+                protocolo.getMotivoAnulado(),
+                protocolo.getFechaAnulacion(),
+                urlFoto(protocolo));
     }
 }
